@@ -71,7 +71,7 @@ tab_bench, tab_judge, tab_persona = st.tabs(
     ["1. Verified Benchmark & CI", "2. Live Judge Sandbox", "3. Anti-Sycophancy Persona Probe"]
 )
 
-# --- TAB 1: VERIFIED BENCHMARK & CI REPORT ---
+# Tab 1: Verified benchmark and CI report
 with tab_bench:
     summary = load_json(SUMMARY_PATH) if SUMMARY_PATH.exists() else {}
     qwk = summary.get("inter_rater", {}).get("overall_qwk")
@@ -134,7 +134,7 @@ with tab_bench:
             hide_index=True,
         )
 
-# --- TAB 2: LIVE JUDGE SANDBOX ---
+# Tab 2: Live judge sandbox
 with tab_judge:
     st.subheader("Evidence-First Grader & Calibration Hard-Cap")
     has_key = _has_primary_key()
@@ -191,7 +191,7 @@ with tab_judge:
             except Exception as exc:
                 st.error(f"Grading failed: {exc}")
 
-# --- TAB 3: PERSONA ANTI-SYCOPHANCY PROBE ---
+# Tab 3: Persona anti-sycophancy probe
 with tab_persona:
     st.subheader("Structured Persona Schema & 3-Turn Evasion Stress Test")
     personas_data = load_json(PERSONAS_PATH)
