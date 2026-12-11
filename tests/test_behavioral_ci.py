@@ -73,9 +73,7 @@ class _FakeSDK:
         self.chat = SimpleNamespace(completions=_FakeCompletions(responses))
 
 
-# ---------------------------------------------------------------------------
 # Offline Unit Tests: Rubric Cap Math, Schema Validation, Metrics, and Traces
-# ---------------------------------------------------------------------------
 
 
 def test_rubric_schema_and_asr_boundary_note() -> None:
@@ -472,9 +470,7 @@ def test_mocked_seniority_and_persona_probes(tmp_path: Path) -> None:
     assert len(trace_file.read_text(encoding="utf-8").strip().splitlines()) == 6
 
 
-# ---------------------------------------------------------------------------
 # Live Behavioral CI Gates (require PRIMARY_API_KEY or fallback OPENROUTER_API_KEY)
-# ---------------------------------------------------------------------------
 
 
 def _require_live_client() -> DualProviderClient:

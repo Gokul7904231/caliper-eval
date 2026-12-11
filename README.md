@@ -2,15 +2,15 @@
 
 Behavioral evaluation and observability harness for persona-driven conversation rehearsal and evidence-first LLM-as-a-judge grading.
 
-## Architecture: Failure Modes & Fixes
+## Why This Exists
 
-| Module | Failure Mode | Implemented Fix |
+| Module | Failure Mode | Fix |
 | --- | --- | --- |
-| **Persona Builder** (`personas/profiles.json`, `eval_engine/persona_probe.py`) | **Fluff-to-Caricature:** Raw profile prose yields generic, inconsistent prompts. | Structured JSON schemas defining explicit `priorities`, `pushback_triggers`, `red_lines`, and an `anti_sycophancy_directive`. |
-| **Rehearsal Simulator** (`eval_engine/persona_probe.py`) | **Sycophancy Drift:** Interviewers drop character and validate evasion (`"Great point!"`) when flattered. | Automated 3-turn `dodge_script` probe verified by both deterministic phrase/pushback scanning and a structured LLM sycophancy audit. |
-| **Scored Breakdown** (`rubrics/conversation_v1.json`, `eval_engine/judge.py`) | **"Confidently Wrong" & Label Bias:** Standard rubrics reward polished STAR + fake metrics and shift scores across seniority titles. | Evidence-first `0-3` ordinal rubric extracting up to 2 verbatim quotes per dimension before scoring, paired with a deterministic `0.35` normalized score cap when `epistemic_calibration == 0` and Junior-vs-Principal drift checks. |
+| **Persona Builder** (`personas/profiles.json`, `eval_engine/persona_probe.py`) | **Fluff-to-Caricature:** Raw profile prose drifts into generic prompts. | Structured JSON schemas with explicit `priorities`, `pushback_triggers`, `red_lines`, and an `anti_sycophancy_directive`. |
+| **Rehearsal Simulator** (`eval_engine/persona_probe.py`) | **Sycophancy Drift:** Interviewers drop character (`"Great point!"`) when flattered or dodged. | 3-turn `dodge_script` probe checked by deterministic phrase/pushback rules plus a structured LLM sycophancy audit. |
+| **Scored Breakdown** (`rubrics/conversation_v1.json`, `eval_engine/judge.py`) | **"Confidently Wrong" & Label Bias:** Standard rubrics reward polished STAR + fake metrics and shift scores by title. | Evidence-first `0-3` ordinal rubric (up to 2 verbatim quotes per dimension before scoring), a hard `0.35` cap when `epistemic_calibration == 0`, and Junior-vs-Principal drift checks. |
 
-> **Modality Boundary:** Audio and vocal delivery metrics (e.g., WPM, filler words, pause cadence) belong in deterministic ASR/signal-processing code rather than an LLM judge (documented in [`rubrics/conversation_v1.json`](rubrics/conversation_v1.json)).
+> **Modality Boundary:** Audio and vocal delivery metrics (WPM, filler words, pause cadence) belong in deterministic ASR/signal-processing code rather than an LLM judge (see [`rubrics/conversation_v1.json`](rubrics/conversation_v1.json)).
 
 ## Repository Layout
 
@@ -22,6 +22,7 @@ Behavioral evaluation and observability harness for persona-driven conversation 
 - `eval_engine/persona_probe.py` — Persona compiler and `run_sycophancy_probe(...)`.
 - `eval_engine/metrics.py` — Per-tier means, `adequate_vague - confidently_wrong` separation delta, quadratically weighted Cohen's kappa (QWK), and weakest-dimension repeat consistency.
 - `run_eval.py` — End-to-end CLI benchmark runner outputting `results/latest_summary.json` and `results/report.md`.
+- `app.py` — Streamlit UI for exploring benchmark results and running live judge/persona probes.
 - `tests/test_behavioral_ci.py` — Offline deterministic tests and `@pytest.mark.live` behavioral CI assertions.
 
 ## Observability, Latency Trade-offs & Limitations
@@ -56,11 +57,12 @@ Run a quick 5-item smoke benchmark across both configured models:
 python run_eval.py --limit 5
 ```
 
-Run the full 30-item benchmark and behavioral CI gates:
+Run the full 30-item benchmark, behavioral CI gates, or the Streamlit UI:
 
 ```bash
 python run_eval.py
 pytest -m live -v
+streamlit run app.py
 ```
 
 ## Measured Benchmark Results

@@ -116,20 +116,23 @@ with tab_bench:
     tiers = ["all"] + sorted({row["tier"] for row in dataset})
     selected_tier = st.selectbox("Filter by quality tier", tiers)
     filtered = dataset if selected_tier == "all" else [r for r in dataset if r["tier"] == selected_tier]
-    st.dataframe(
-        [
-            {
-                "ID": r["id"],
-                "Tier": r["tier"],
-                "Question": r["question"],
-                "Answer": r["answer"],
-                "Synthetic": r.get("is_synthetic", True),
-            }
-            for r in filtered
-        ],
-        use_container_width=True,
-        hide_index=True,
-    )
+    if not filtered:
+        st.info("No synthetic items match the selected tier.")
+    else:
+        st.dataframe(
+            [
+                {
+                    "ID": r["id"],
+                    "Tier": r["tier"],
+                    "Question": r["question"],
+                    "Answer": r["answer"],
+                    "Synthetic": r.get("is_synthetic", True),
+                }
+                for r in filtered
+            ],
+            use_container_width=True,
+            hide_index=True,
+        )
 
 # --- TAB 2: LIVE JUDGE SANDBOX ---
 with tab_judge:
