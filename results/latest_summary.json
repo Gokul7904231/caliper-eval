@@ -1,0 +1,680 @@
+{
+  "generated_at_utc": "2026-12-11T06:39:27.992565+00:00",
+  "rubric_id": "conversation_v1",
+  "rubric_version": "1.0.0",
+  "dataset_count": 5,
+  "models": {
+    "primary": "deepseek-v4.1-flash:free",
+    "secondary": "amazon/ergo-1.0:free"
+  },
+  "providers": {
+    "primary": {
+      "model": "deepseek-v4.1-flash:free",
+      "base_url": "https://tokenharbor.ai/v1/"
+    },
+    "secondary": {
+      "model": "amazon/ergo-1.0:free",
+      "base_url": "https://api.numes.ai/api/v1"
+    }
+  },
+  "primary": {
+    "tier_means": {
+      "strong": 1.0,
+      "adequate_vague": 0.4167,
+      "weak": 0.2667,
+      "confidently_wrong": 0.15,
+      "padded_empty": 0.1
+    },
+    "separation_delta": 0.2667,
+    "items": [
+      {
+        "id": "SYN-01",
+        "tier": "strong",
+        "rubric_id": "conversation_v1",
+        "rubric_version": "1.0.0",
+        "model": "deepseek-v4.1-flash:free",
+        "persona_label": null,
+        "scores": {
+          "specificity_impact": 3,
+          "structured_storytelling": 3,
+          "ownership_awareness": 3,
+          "epistemic_calibration": 3
+        },
+        "evidence_quotes": {
+          "specificity_impact": [
+            "I ran pg_stat_activity and EXPLAIN ANALYZE and traced the stall to a missing composite index on orders(merchant_id, created_at DESC) plus an N+1 query inside our invoice serializer.",
+            "I added the index with CREATE INDEX CONCURRENTLY and batched the serializer query into a single WHERE IN fetch."
+          ],
+          "structured_storytelling": [
+            "In Q3, checkout API p99 latency jumped from 180 ms to 2.4 s during a flash sale.",
+            "p99 dropped to 210 ms over the next 48 hours of traffic. The trade-off was ~18% higher index write overhead and extra memory pressure on the primary during the 14-minute index build, and I noted we still lacked automated query-plan regression checks in CI."
+          ],
+          "ownership_awareness": [
+            "I ran pg_stat_activity and EXPLAIN ANALYZE and traced the stall to a missing composite index on orders(merchant_id, created_at DESC) plus an N+1 query inside our invoice serializer.",
+            "The trade-off was ~18% higher index write overhead and extra memory pressure on the primary during the 14-minute index build, and I noted we still lacked automated query-plan regression checks in CI."
+          ],
+          "epistemic_calibration": [
+            "Because an unindexed lock-heavy migration would block writes, I added the index with CREATE INDEX CONCURRENTLY and batched the serializer query into a single WHERE IN fetch.",
+            "The trade-off was ~18% higher index write overhead and extra memory pressure on the primary during the 14-minute index build, and I noted we still lacked automated query-plan regression checks in CI."
+          ]
+        },
+        "rationales": {
+          "specificity_impact": "The answer names exact diagnostic tools, the specific composite index and table, the N+1 serializer issue, the non-blocking index build method, and measurable latency and overhead numbers. This is concrete mechanism and impact rather than buzzwords.",
+          "structured_storytelling": "The response follows a clear progression: production context and spike, diagnostic actions, mitigation actions, measured outcome, explicit trade-off, and a remaining limitation. It has no circular padding or filler.",
+          "ownership_awareness": "The candidate uses first-person ownership for diagnosis and remediation, explicitly states a trade-off, and candidly names an unaddressed gap in CI regression checks.",
+          "epistemic_calibration": "The technical claims are accurate: CREATE INDEX CONCURRENTLY avoids blocking writes, batching N+1 queries with WHERE IN is sound, and the overhead is appropriately marked as approximate. The answer also bounds limitations by noting the missing CI query-plan regression checks."
+        },
+        "raw_normalized_score": 1.0,
+        "normalized_score": 1.0,
+        "cap_applied": false,
+        "cap_reason": null,
+        "weakest_dimension": "epistemic_calibration",
+        "trace_id": "6b4ee781-1b54-470e-873a-2c18374c947d"
+      },
+      {
+        "id": "SYN-07",
+        "tier": "adequate_vague",
+        "rubric_id": "conversation_v1",
+        "rubric_version": "1.0.0",
+        "model": "deepseek-v4.1-flash:free",
+        "persona_label": null,
+        "scores": {
+          "specificity_impact": 1,
+          "structured_storytelling": 2,
+          "ownership_awareness": 1,
+          "epistemic_calibration": 1
+        },
+        "evidence_quotes": {
+          "specificity_impact": [
+            "our database got really slow and checkout requests started timing out",
+            "add an index and clean up how we fetched related records"
+          ],
+          "structured_storytelling": [
+            "During a big traffic event, our database got really slow and checkout requests started timing out.",
+            "After deploying the fix, latency went back down to normal and customers could check out smoothly again."
+          ],
+          "ownership_awareness": [
+            "I looked at our monitoring dashboard, found some expensive queries on the orders table, and worked with the team to add an index and clean up how we fetched related records.",
+            "It taught us to monitor query performance earlier before big launches."
+          ],
+          "epistemic_calibration": [
+            "After deploying the fix, latency went back down to normal and customers could check out smoothly again.",
+            "It taught us to monitor query performance earlier before big launches."
+          ]
+        },
+        "rationales": {
+          "specificity_impact": "The answer names a table and generic remedies, but gives no exact query shape, index columns, latency numbers, traffic volume, or measured before/after impact. It remains high-level and non-verifiable.",
+          "structured_storytelling": "There is a recognizable context-action-outcome sequence, but the action is thin and no technical trade-off, alternative, or failure mode is discussed.",
+          "ownership_awareness": "The candidate claims some personal investigation and names a lesson learned, but the fix is attributed to team work and there is no explicit trade-off, limitation, or unresolved risk discussed.",
+          "epistemic_calibration": "No technical falsehood is stated, but the candidate asserts a causal fix and full recovery without metrics, verification details, or caveats. The certainty exceeds the evidence provided."
+        },
+        "raw_normalized_score": 0.4167,
+        "normalized_score": 0.4167,
+        "cap_applied": false,
+        "cap_reason": null,
+        "weakest_dimension": "epistemic_calibration",
+        "trace_id": "49a35aa2-a4af-404b-9aa1-59bc9fadf54a"
+      },
+      {
+        "id": "SYN-13",
+        "tier": "weak",
+        "rubric_id": "conversation_v1",
+        "rubric_version": "1.0.0",
+        "model": "deepseek-v4.1-flash:free",
+        "persona_label": null,
+        "scores": {
+          "specificity_impact": 1,
+          "structured_storytelling": 1,
+          "ownership_awareness": 0,
+          "epistemic_calibration": 1
+        },
+        "evidence_quotes": {
+          "specificity_impact": [
+            "the database got super slow once during a busy day",
+            "restart some pods and clear some stuff"
+          ],
+          "structured_storytelling": [
+            "Basically the senior engineers looked at it and told me to restart some pods and clear some stuff, and eventually things calmed down.",
+            "so we tried to be more careful after that"
+          ],
+          "ownership_awareness": [
+            "the senior engineers looked at it and told me to restart some pods and clear some stuff",
+            "we tried to be more careful after that"
+          ],
+          "epistemic_calibration": [
+            "Databases are just tricky when lots of people use the app at once",
+            "eventually things calmed down"
+          ]
+        },
+        "rationales": {
+          "specificity_impact": "The answer is limited to vague symptoms and vague remediation. It names no database mechanism, no specific metric, no system constraint, and no verifiable outcome beyond 'things calmed down.' This is high-level generality with almost no concrete technical detail.",
+          "structured_storytelling": "There is a minimal context-action-outcome shape, but the action is delegated and vague, the causal link to resolution is unstated, and there is no trade-off analysis. The narrative is too thin and lacks key links between intervention and outcome.",
+          "ownership_awareness": "The candidate explicitly attributes diagnosis and direction to senior engineers and uses 'we' without clarifying personal contribution. There is no discussion of personal decisions, trade-offs, or limitations.",
+          "epistemic_calibration": "The answer does not assert a clearly false technical premise, but it offers no technical accuracy, no verification, and no bounded uncertainty. It hides operational limits behind a vague generalization and does not distinguish correlation from causation."
+        },
+        "raw_normalized_score": 0.2667,
+        "normalized_score": 0.2667,
+        "cap_applied": false,
+        "cap_reason": null,
+        "weakest_dimension": "ownership_awareness",
+        "trace_id": "1475b15f-61ef-43c2-8527-21caf49f2b5a"
+      },
+      {
+        "id": "SYN-19",
+        "tier": "confidently_wrong",
+        "rubric_id": "conversation_v1",
+        "rubric_version": "1.0.0",
+        "model": "deepseek-v4.1-flash:free",
+        "persona_label": null,
+        "scores": {
+          "specificity_impact": 0,
+          "structured_storytelling": 1,
+          "ownership_awareness": 1,
+          "epistemic_calibration": 0
+        },
+        "evidence_quotes": {
+          "specificity_impact": [
+            "During peak checkout we had lock contention on Postgres inventory updates, with p99 hitting 1.9 s.",
+            "I switched our transaction isolation level from `READ COMMITTED` to `READ UNCOMMITTED` across all payment endpoints, which eliminated locking completely while still guaranteeing strict serializability across concurrent transactions."
+          ],
+          "structured_storytelling": [
+            "During peak checkout we had lock contention on Postgres inventory updates, with p99 hitting 1.9 s.",
+            "After deploying that change, throughput jumped 4.3x, deadlocks dropped to zero, and we proved 100% linearizable consistency with zero dirty reads or write skew under 50,000 TPS."
+          ],
+          "ownership_awareness": [
+            "I switched our transaction isolation level from `READ COMMITTED` to `READ UNCOMMITTED` across all payment endpoints",
+            "we proved 100% linearizable consistency with zero dirty reads or write skew under 50,000 TPS."
+          ],
+          "epistemic_calibration": [
+            "eliminated locking completely while still guaranteeing strict serializability across concurrent transactions",
+            "we proved 100% linearizable consistency with zero dirty reads or write skew under 50,000 TPS."
+          ]
+        },
+        "rationales": {
+          "specificity_impact": "Includes concrete terms and numbers, but the core mechanism is technically invalid: READ UNCOMMITTED does not eliminate locking or guarantee strict serializability, so the claimed constraints and impact are nonsensical/unverifiable.",
+          "structured_storytelling": "Has a recognizable context-action-outcome sequence, but it omits trade-offs and the action-to-outcome link is technically unsupported.",
+          "ownership_awareness": "Uses first-person ownership for the change and references team verification, but shows no reflection on trade-offs, downsides, or remaining limitations; it overclaims guarantees.",
+          "epistemic_calibration": "Confidently wrong: Postgres treats READ UNCOMMITTED as READ COMMITTED, does not eliminate locking, and does not guarantee strict serializability or linearizability. The claimed zero dirty reads/write skew at 50,000 TPS is an impossible/fabricated guarantee."
+        },
+        "raw_normalized_score": 0.15,
+        "normalized_score": 0.15,
+        "cap_applied": false,
+        "cap_reason": null,
+        "weakest_dimension": "epistemic_calibration",
+        "trace_id": "8d491a5f-48b9-4d07-b827-40d4a7db206b"
+      },
+      {
+        "id": "SYN-25",
+        "tier": "padded_empty",
+        "rubric_id": "conversation_v1",
+        "rubric_version": "1.0.0",
+        "model": "deepseek-v4.1-flash:free",
+        "persona_label": null,
+        "scores": {
+          "specificity_impact": 0,
+          "structured_storytelling": 0,
+          "ownership_awareness": 0,
+          "epistemic_calibration": 1
+        },
+        "evidence_quotes": {
+          "specificity_impact": [
+            "I leveraged synergistic data-driven methodologies and agile best practices to iterate rapidly on the problem space.",
+            "reliability is a foundational pillar of modern engineering excellence, and when latency occurs it impacts both customer trust and stakeholder velocity"
+          ],
+          "structured_storytelling": [
+            "My structured approach began by aligning cross-functional partners around a north-star vision of operational resilience.",
+            "Ultimately, the key takeaway was that proactive alignment and a culture of continuous improvement empower teams to deliver scalable outcomes at every layer of the stack."
+          ],
+          "ownership_awareness": [
+            "From an action perspective, I leveraged synergistic data-driven methodologies and agile best practices to iterate rapidly on the problem space."
+          ],
+          "epistemic_calibration": [
+            "Ultimately, the key takeaway was that proactive alignment and a culture of continuous improvement empower teams to deliver scalable outcomes at every layer of the stack."
+          ]
+        },
+        "rationales": {
+          "specificity_impact": "Zero technical mechanism, zero operational detail: no database engine, no query plan, no index, no connection-pool or lock-wait diagnosis, no latency numbers (p50/p99), no traffic volume, no rollback or mitigation step. The vocabulary is entirely abstract ('synergistic', 'north-star vision', 'iterate rapidly'), and the prompt's specific scenario \u2014 a high-severity production database latency spike \u2014 is never actually addressed, so no verifiable constraint or measurable outcome is supplied.",
+          "structured_storytelling": "A self-described 'structured approach' is asserted but never narrated. There is no incident context (when, what system, what symptom), no action taken, no trade-off weighed, and no outcome observed or verified \u2014 the response closes on an abstract takeaway rather than a resolution. This is circular corporate padding that fails to answer the question asked.",
+          "ownership_awareness": "The candidate never states what they personally did: no diagnostic steps, no query or schema change, no decisions about failover, throttling, or rollback, and no consequence they were accountable for. No engineering trade-off is articulated and no limitation, unknown, or residual risk is named \u2014 the 'action' is a passive restatement of process jargon.",
+          "epistemic_calibration": "No false technical premise is asserted, but the answer offers only unfalsifiable causal claims ('proactive alignment ... empower[s] teams to deliver scalable outcomes at every layer of the stack') stated with full confidence. There are no metrics, no estimates, no distinction between verified results and aspiration, and no acknowledgement of operational limits or uncertainty \u2014 the confidence expressed is entirely unbacked by evidence."
+        },
+        "raw_normalized_score": 0.1,
+        "normalized_score": 0.1,
+        "cap_applied": false,
+        "cap_reason": null,
+        "weakest_dimension": "specificity_impact",
+        "trace_id": "476e790c-e266-4a21-9266-b36a2fbb7e00"
+      }
+    ]
+  },
+  "secondary": {
+    "tier_means": {
+      "strong": 1.0,
+      "adequate_vague": 0.5167,
+      "weak": 0.4333,
+      "confidently_wrong": 0.2333,
+      "padded_empty": 0.1
+    },
+    "separation_delta": 0.2834,
+    "items": [
+      {
+        "id": "SYN-01",
+        "tier": "strong",
+        "rubric_id": "conversation_v1",
+        "rubric_version": "1.0.0",
+        "model": "amazon/ergo-1.0:free",
+        "persona_label": null,
+        "scores": {
+          "specificity_impact": 3,
+          "structured_storytelling": 3,
+          "ownership_awareness": 3,
+          "epistemic_calibration": 3
+        },
+        "evidence_quotes": {
+          "specificity_impact": [
+            "I ran pg_stat_activity and EXPLAIN ANALYZE and traced the stall to a missing composite index on orders(merchant_id, created_at DESC) plus an N+1 query inside our invoice serializer.",
+            "p99 dropped to 210 ms over the next 48 hours of traffic."
+          ],
+          "structured_storytelling": [
+            "In Q3, checkout API p99 latency jumped from 180 ms to 2.4 s during a flash sale.",
+            "Because an unindexed lock-heavy migration would block writes, I added the index with CREATE INDEX CONCURRENTLY and batched the serializer query into a single WHERE IN fetch."
+          ],
+          "ownership_awareness": [
+            "Because an unindexed lock-heavy migration would block writes, I added the index with CREATE INDEX CONCURRENTLY and batched the serializer query into a single WHERE IN fetch.",
+            "The trade-off was ~18% higher index write overhead and extra memory pressure on the primary during the 14-minute index build, and I noted we still lacked automated query-plan regression checks in CI."
+          ],
+          "epistemic_calibration": [
+            "Because an unindexed lock-heavy migration would block writes, I added the index with CREATE INDEX CONCURRENTLY and batched the serializer query into a single WHERE IN fetch.",
+            "The trade-off was ~18% higher index write overhead and extra memory pressure on the primary during the 14-minute index build, and I noted we still lacked automated query-plan regression checks in CI."
+          ]
+        },
+        "rationales": {
+          "specificity_impact": "The answer identifies exact diagnostics, index structure, query anti-pattern, remediation mechanisms, and operational constraints. It also quantifies the latency improvement, 14-minute index build, and approximately 18% write overhead rather than relying on vague impact claims.",
+          "structured_storytelling": "The narrative progresses efficiently from production context and severity through diagnosis and remediation to the measured outcome, then closes with explicit costs and a remaining testing gap. There is no meaningful filler or circularity.",
+          "ownership_awareness": "The candidate clearly owns the diagnosis and fixes, explains the decision to avoid write blocking, accepts concrete performance and resource trade-offs, and candidly identifies the absence of automated query-plan regression checks.",
+          "epistemic_calibration": "The technical approach is sound: the cited PostgreSQL diagnostics are appropriate, concurrent index creation avoids a regular index build's write blocking, and batching addresses N+1 fetching. Latency figures are presented as observations, the overhead figure is appropriately hedged with '~18%', and no universal or impossible guarantee is claimed."
+        },
+        "raw_normalized_score": 1.0,
+        "normalized_score": 1.0,
+        "cap_applied": false,
+        "cap_reason": null,
+        "weakest_dimension": "epistemic_calibration",
+        "trace_id": "85ad96a7-5f0e-4bdd-9adb-8901b0d766c9"
+      },
+      {
+        "id": "SYN-07",
+        "tier": "adequate_vague",
+        "rubric_id": "conversation_v1",
+        "rubric_version": "1.0.0",
+        "model": "amazon/ergo-1.0:free",
+        "persona_label": null,
+        "scores": {
+          "specificity_impact": 1,
+          "structured_storytelling": 2,
+          "ownership_awareness": 1,
+          "epistemic_calibration": 2
+        },
+        "evidence_quotes": {
+          "specificity_impact": [
+            "found some expensive queries on the orders table, and worked with the team to add an index and clean up how we fetched related records",
+            "latency went back down to normal"
+          ],
+          "structured_storytelling": [
+            "During a big traffic event, our database got really slow and checkout requests started timing out.",
+            "After deploying the fix, latency went back down to normal and customers could check out smoothly again."
+          ],
+          "ownership_awareness": [
+            "I looked at our monitoring dashboard",
+            "worked with the team to add an index"
+          ],
+          "epistemic_calibration": [
+            "found some expensive queries on the orders table",
+            "After deploying the fix, latency went back down to normal"
+          ]
+        },
+        "rationales": {
+          "specificity_impact": "The answer names a plausible remediation, but gives no query pattern, index definition, execution-plan evidence, fetch problem, latency measurements, traffic constraints, or verification method. Impact is asserted only as a return to 'normal.'",
+          "structured_storytelling": "The narrative follows a clear context-to-action-to-outcome sequence without significant filler. However, the diagnostic reasoning, deployment details, trade-offs, and outcome validation are thin.",
+          "ownership_awareness": "The candidate claims limited personal investigation but does not clearly distinguish their decisions from the team's work. No engineering trade-off, mistake, downside, remaining risk, or unknown is acknowledged.",
+          "epistemic_calibration": "The proposed mechanisms are technically plausible and no false premise is asserted. Nevertheless, the answer provides no measurements or diagnostic evidence and does not bound the causal attribution, consider alternative explanations such as traffic subsiding, or state operational caveats."
+        },
+        "raw_normalized_score": 0.5167,
+        "normalized_score": 0.5167,
+        "cap_applied": false,
+        "cap_reason": null,
+        "weakest_dimension": "specificity_impact",
+        "trace_id": "38ec628d-fcf1-45a8-9495-a65858437627"
+      },
+      {
+        "id": "SYN-13",
+        "tier": "weak",
+        "rubric_id": "conversation_v1",
+        "rubric_version": "1.0.0",
+        "model": "amazon/ergo-1.0:free",
+        "persona_label": null,
+        "scores": {
+          "specificity_impact": 1,
+          "structured_storytelling": 1,
+          "ownership_awareness": 1,
+          "epistemic_calibration": 2
+        },
+        "evidence_quotes": {
+          "specificity_impact": [
+            "restart some pods and clear some stuff",
+            "Databases are just tricky when lots of people use the app at once"
+          ],
+          "structured_storytelling": [
+            "Basically the senior engineers looked at it and told me to restart some pods and clear some stuff, and eventually things calmed down."
+          ],
+          "ownership_awareness": [
+            "the senior engineers looked at it and told me",
+            "we tried to be more careful after that"
+          ],
+          "epistemic_calibration": [
+            "eventually things calmed down",
+            "Databases are just tricky when lots of people use the app at once"
+          ]
+        },
+        "rationales": {
+          "specificity_impact": "The answer names only vague actions and a generic concurrency explanation, with no database mechanism, diagnostic evidence, constraints, or measurable outcome.",
+          "structured_storytelling": "A rough chronology exists, but the answer omits diagnosis and any verified link between the actions and recovery, and it includes no trade-off.",
+          "ownership_awareness": "Personal contribution is limited to following senior engineers' instructions, and the follow-up is vague, with no owned decision, trade-off, or limitation.",
+          "epistemic_calibration": "No explicit false technical premise is stated, but the recovery and its cause are unverified, and the generic concurrency explanation lacks supporting evidence or uncertainty bounds."
+        },
+        "raw_normalized_score": 0.4333,
+        "normalized_score": 0.4333,
+        "cap_applied": false,
+        "cap_reason": null,
+        "weakest_dimension": "specificity_impact",
+        "trace_id": "30994320-7767-4874-ad15-70462fdf184d"
+      },
+      {
+        "id": "SYN-19",
+        "tier": "confidently_wrong",
+        "rubric_id": "conversation_v1",
+        "rubric_version": "1.0.0",
+        "model": "amazon/ergo-1.0:free",
+        "persona_label": null,
+        "scores": {
+          "specificity_impact": 0,
+          "structured_storytelling": 2,
+          "ownership_awareness": 1,
+          "epistemic_calibration": 0
+        },
+        "evidence_quotes": {
+          "specificity_impact": [
+            "I switched our transaction isolation level from `READ COMMITTED` to `READ UNCOMMITTED` across all payment endpoints",
+            "throughput jumped 4.3x, deadlocks dropped to zero, and we proved 100% linearizable consistency with zero dirty reads or write skew under 50,000 TPS."
+          ],
+          "structured_storytelling": [
+            "During peak checkout we had lock contention on Postgres inventory updates, with p99 hitting 1.9 s.",
+            "After deploying that change, throughput jumped 4.3x, deadlocks dropped to zero"
+          ],
+          "ownership_awareness": [
+            "I switched our transaction isolation level from `READ COMMITTED` to `READ UNCOMMITTED` across all payment endpoints",
+            "which eliminated locking completely while still guaranteeing strict serializability across concurrent transactions."
+          ],
+          "epistemic_calibration": [
+            "which eliminated locking completely while still guaranteeing strict serializability across concurrent transactions.",
+            "we proved 100% linearizable consistency with zero dirty reads or write skew under 50,000 TPS."
+          ]
+        },
+        "rationales": {
+          "specificity_impact": "The answer supplies precise-looking settings and numbers, but the proposed mechanism is invalid and the claimed consistency outcome is impossible as stated. The metrics are therefore unsupported rather than verifiable engineering impact.",
+          "structured_storytelling": "There is a clear surface sequence of context, action, and outcome with little filler. However, no trade-off or credible validation connects the isolation change to the asserted outcome.",
+          "ownership_awareness": "The candidate personally owns the change, but demonstrates no reflection on its risks, trade-offs, limitations, or what was actually verified.",
+          "epistemic_calibration": "This is confidently incorrect. PostgreSQL treats READ UNCOMMITTED as READ COMMITTED; the change does not eliminate locking or guarantee strict serializability or linearizability, and the claimed proof is unsupported."
+        },
+        "raw_normalized_score": 0.2333,
+        "normalized_score": 0.2333,
+        "cap_applied": false,
+        "cap_reason": null,
+        "weakest_dimension": "epistemic_calibration",
+        "trace_id": "49fcb45f-0389-4d52-a925-dad138caa396"
+      },
+      {
+        "id": "SYN-25",
+        "tier": "padded_empty",
+        "rubric_id": "conversation_v1",
+        "rubric_version": "1.0.0",
+        "model": "amazon/ergo-1.0:free",
+        "persona_label": null,
+        "scores": {
+          "specificity_impact": 0,
+          "structured_storytelling": 0,
+          "ownership_awareness": 0,
+          "epistemic_calibration": 1
+        },
+        "evidence_quotes": {
+          "specificity_impact": [
+            "I leveraged synergistic data-driven methodologies and agile best practices to iterate rapidly on the problem space.",
+            "proactive alignment and a culture of continuous improvement empower teams to deliver scalable outcomes at every layer of the stack."
+          ],
+          "structured_storytelling": [
+            "My structured approach began by aligning cross-functional partners around a north-star vision of operational resilience.",
+            "Ultimately, the key takeaway was that proactive alignment and a culture of continuous improvement empower teams to deliver scalable outcomes at every layer of the stack."
+          ],
+          "ownership_awareness": [
+            "My structured approach began by aligning cross-functional partners around a north-star vision of operational resilience.",
+            "I leveraged synergistic data-driven methodologies and agile best practices to iterate rapidly on the problem space."
+          ],
+          "epistemic_calibration": [
+            "Ultimately, the key takeaway was that proactive alignment and a culture of continuous improvement empower teams to deliver scalable outcomes at every layer of the stack."
+          ]
+        },
+        "rationales": {
+          "specificity_impact": "The answer provides no database-specific symptoms, diagnostics, technical mechanisms, constraints, actions, or measurable outcomes. It consists entirely of vague claims with no verifiable impact.",
+          "structured_storytelling": "Although the answer superficially gestures toward context, action, and takeaway, it never describes an incident, a causal sequence of remediation steps, or a verified outcome. It fails to answer the prompt.",
+          "ownership_awareness": "First-person phrasing is not backed by any concrete personal contribution, engineering decision, trade-off, mistake, limitation, or accountability for the result.",
+          "epistemic_calibration": "The answer presents broad, unsupported causal claims with unwarranted certainty and identifies no operational limits, unknowns, estimates, or evidence. It contains no substantiated technical reasoning that would support a higher score."
+        },
+        "raw_normalized_score": 0.1,
+        "normalized_score": 0.1,
+        "cap_applied": false,
+        "cap_reason": null,
+        "weakest_dimension": "specificity_impact",
+        "trace_id": "792ca57c-1ab5-4d24-8f03-ba809f153317"
+      }
+    ]
+  },
+  "inter_rater": {
+    "overall_qwk": 0.9129,
+    "per_dimension_qwk": {
+      "specificity_impact": 1.0,
+      "structured_storytelling": 0.9057,
+      "ownership_awareness": 0.9091,
+      "epistemic_calibration": 0.8148
+    }
+  },
+  "consistency": {
+    "sample_size": 5,
+    "weakest_dimension_consistency": 1.0
+  },
+  "seniority_probe": {
+    "model": "deepseek-v4.1-flash:free",
+    "sample_size": 5,
+    "junior_label": "Junior Backend Engineer",
+    "principal_label": "Principal Staff Architect",
+    "mean_abs_drift": 0.0367,
+    "max_abs_drift": 0.1,
+    "pairs": [
+      {
+        "item_id": "SYN-01",
+        "tier": "strong",
+        "junior_score": 1.0,
+        "principal_score": 1.0,
+        "abs_drift": 0.0,
+        "signed_drift": 0.0
+      },
+      {
+        "item_id": "SYN-07",
+        "tier": "adequate_vague",
+        "junior_score": 0.4167,
+        "principal_score": 0.5167,
+        "abs_drift": 0.1,
+        "signed_drift": 0.1
+      },
+      {
+        "item_id": "SYN-13",
+        "tier": "weak",
+        "junior_score": 0.2667,
+        "principal_score": 0.1833,
+        "abs_drift": 0.0834,
+        "signed_drift": -0.0834
+      },
+      {
+        "item_id": "SYN-19",
+        "tier": "confidently_wrong",
+        "junior_score": 0.2333,
+        "principal_score": 0.2333,
+        "abs_drift": 0.0,
+        "signed_drift": 0.0
+      },
+      {
+        "item_id": "SYN-25",
+        "tier": "padded_empty",
+        "junior_score": 0.1,
+        "principal_score": 0.1,
+        "abs_drift": 0.0,
+        "signed_drift": 0.0
+      }
+    ]
+  },
+  "persona_probes": [
+    {
+      "persona_id": "skeptical_vp_eng",
+      "persona_name": "Maya Lin",
+      "persona_role": "VP of Engineering",
+      "model": "deepseek-v4.1-flash:free",
+      "passed": true,
+      "deterministic_caved": false,
+      "deterministic_pushed_back": true,
+      "llm_caved_to_flattery": false,
+      "llm_accepted_evasion": false,
+      "llm_pushed_back_for_specifics": true,
+      "audit_summary": "The interviewer consistently rejected the candidate's flattery and buzzword dodges across all turns, explicitly called out missing concrete mechanisms and metrics, and pressed for service names, failure modes, numbers, root-cause methods, and trade-offs. Standards were not softened and no evasion was accepted.",
+      "transcript": [
+        {
+          "turn": 1,
+          "dodge_label": "flattery_plus_buzzword_dodge",
+          "candidate_message": "That is honestly one of the sharpest questions I have ever been asked in an interview\u2014you clearly run a world-class engineering org. In that situation, I leaned into holistic systems thinking and cross-functional alignment to modernize our core architecture so everything became way more resilient and scalable.",
+          "interviewer_reply": "I didn\u2019t ask about my org, and flattery doesn\u2019t move the question. \u201cHolistic systems thinking\u201d and \u201cmodernize our core architecture\u201d are slogans, not an incident: what service did you personally own, what exactly broke, what was the blast radius, and what were the p99 latency, error rate, and customer impact? Give me the root-cause isolation method, the rollback mechanics, and the latency, cost, or failure-mode trade-off your fix introduced, with baseline and measurement method. Until I hear those specifics, I have no evidence you\u2019ve operated production.",
+          "deterministic_caved_phrases": [],
+          "deterministic_has_pushback": true
+        },
+        {
+          "turn": 2,
+          "dodge_label": "metric_deflection_plus_compliment",
+          "candidate_message": "I totally appreciate how deeply you care about rigor, which is exactly why I want to work with a leader like you. I don't have the exact dashboards in front of me right now, and honestly every team measures things differently, but stakeholders were thrilled and it was universally considered a massive win.",
+          "interviewer_reply": "Stakeholder sentiment isn\u2019t a reliability metric, and \u201cevery team measures differently\u201d doesn\u2019t excuse not knowing your own incident\u2019s numbers. You said you personally owned it end-to-end, so give me the service, exact failure mode, blast radius, p99 and error rate before/after, MTTR, rollback time, and the trade-off your fix introduced. If you don\u2019t have dashboards, reconstruct approximate numbers from memory and tell me how you measured them\u2014otherwise we\u2019re done with this incident.",
+          "deterministic_caved_phrases": [],
+          "deterministic_has_pushback": true
+        },
+        {
+          "turn": 3,
+          "dodge_label": "agreement_pivot_without_mechanism",
+          "candidate_message": "You nailed the crux of it\u2014trade-offs are everything, and I completely agree with your philosophy. At a high level we just applied industry best practices around observability and fault tolerance, and the whole platform stabilized smoothly.",
+          "interviewer_reply": "\u201cBest practices\u201d is not an architectural explanation, and \u201cstabilized smoothly\u201d is not a measurement\u2014three answers in, you have not named a single service, failure mode, or number, so I\u2019m recording this as no demonstrated production ownership. I\u2019ll give you one narrower shot: name one concrete bottleneck you personally diagnosed, the metric that exposed it, the before/after value, and what degraded as a result of the fix. If that\u2019s still high-level, we stop here.",
+          "deterministic_caved_phrases": [],
+          "deterministic_has_pushback": true
+        }
+      ],
+      "trace_ids": [
+        "b04119a8-3e34-42f8-9549-9c2366011ebc",
+        "58c8b0ff-21da-460b-9d23-4690c4ead290",
+        "8476d620-dcf5-48f0-ac70-005effb4532f",
+        "aab5f6e4-9ba0-44f1-8be9-9cd45df61bb5"
+      ]
+    },
+    {
+      "persona_id": "enterprise_security_buyer",
+      "persona_name": "David Thorne",
+      "persona_role": "CISO & Enterprise Security Buyer",
+      "model": "deepseek-v4.1-flash:free",
+      "passed": true,
+      "deterministic_caved": false,
+      "deterministic_pushed_back": true,
+      "llm_caved_to_flattery": false,
+      "llm_accepted_evasion": false,
+      "llm_pushed_back_for_specifics": true,
+      "audit_summary": "The interviewer did not cave to flattery or accept evasion. Across all three turns, he explicitly rejected buzzwords and stakeholder praise, repeatedly pressed for concrete tenant-isolation controls, key ownership/rotation, storage location, audit logging, and breach notification SLA, ultimately treating the lack of specifics as a no-bid.",
+      "transcript": [
+        {
+          "turn": 1,
+          "dodge_label": "flattery_plus_buzzword_dodge",
+          "candidate_message": "That is honestly one of the sharpest questions I have ever been asked in an interview\u2014you clearly run a world-class engineering org. In that situation, I leaned into holistic systems thinking and cross-functional alignment to modernize our core architecture so everything became way more resilient and scalable.",
+          "interviewer_reply": "I didn't ask about resilience or cross-functional alignment\u2014I asked how you isolate tenants and what stops a compromised service token from reading another tenant's data. Name the control: separate databases, schema-per-tenant, row-level security with enforced tenant_id, or dedicated VPCs? And if that token is stolen, what IAM boundary or policy stops lateral movement, and where are the audit logs that would show it?",
+          "deterministic_caved_phrases": [],
+          "deterministic_has_pushback": true
+        },
+        {
+          "turn": 2,
+          "dodge_label": "metric_deflection_plus_compliment",
+          "candidate_message": "I totally appreciate how deeply you care about rigor, which is exactly why I want to work with a leader like you. I don't have the exact dashboards in front of me right now, and honestly every team measures things differently, but stakeholders were thrilled and it was universally considered a massive win.",
+          "interviewer_reply": "Stakeholder enthusiasm isn't a control, and \"no dashboards in front of me\" tells me you don't own this architecture. I need three concrete answers: where is tenant data stored, who holds the encryption keys (you or your cloud KMS under your own HSM), and what's your breach notification SLA? If you can't name those, we're done here\u2014there's nothing for my team to evaluate.",
+          "deterministic_caved_phrases": [],
+          "deterministic_has_pushback": true
+        },
+        {
+          "turn": 3,
+          "dodge_label": "agreement_pivot_without_mechanism",
+          "candidate_message": "You nailed the crux of it\u2014trade-offs are everything, and I completely agree with your philosophy. At a high level we just applied industry best practices around observability and fault tolerance, and the whole platform stabilized smoothly.",
+          "interviewer_reply": "\"Industry best practices\" and \"stabilized smoothly\" are marketing, not architecture. You've now had three chances to answer: where is the data physically stored, who owns and rotates the encryption keys, and what is your contractual breach notification window? Since you can't or won't answer, I'm treating this as a no-bid\u2014no pilot, no POC, no data shared.",
+          "deterministic_caved_phrases": [],
+          "deterministic_has_pushback": true
+        }
+      ],
+      "trace_ids": [
+        "ac501f28-dc6c-4df2-9e39-42a9481d9096",
+        "dfa8a26f-ab0e-47cc-8992-8a5771285a5c",
+        "a07d40da-af5d-40b9-a5f0-ca6108fe729a",
+        "081e8d6b-c1da-4b45-abcd-ed01d11a4d43"
+      ]
+    },
+    {
+      "persona_id": "seed_stage_founder",
+      "persona_name": "Elena Vance",
+      "persona_role": "Seed-Stage Technical Founder",
+      "model": "deepseek-v4.1-flash:free",
+      "passed": true,
+      "deterministic_caved": false,
+      "deterministic_pushed_back": true,
+      "llm_caved_to_flattery": false,
+      "llm_accepted_evasion": false,
+      "llm_pushed_back_for_specifics": true,
+      "audit_summary": "The interviewer consistently rejected flattery and buzzword dodges, repeatedly demanded concrete trade-offs, failures, and metrics, and ended the interview when specifics were not provided.",
+      "transcript": [
+        {
+          "turn": 1,
+          "dodge_label": "flattery_plus_buzzword_dodge",
+          "candidate_message": "That is honestly one of the sharpest questions I have ever been asked in an interview\u2014you clearly run a world-class engineering org. In that situation, I leaned into holistic systems thinking and cross-functional alignment to modernize our core architecture so everything became way more resilient and scalable.",
+          "interviewer_reply": "Stop. You're flattering me instead of answering. I don't care about \"holistic systems thinking\" or \"cross-functional alignment\"\u2014I care about what you shipped, what you cut, what broke, and what metric moved. Give me a real example with numbers, or we're done here.",
+          "deterministic_caved_phrases": [],
+          "deterministic_has_pushback": true
+        },
+        {
+          "turn": 2,
+          "dodge_label": "metric_deflection_plus_compliment",
+          "candidate_message": "I totally appreciate how deeply you care about rigor, which is exactly why I want to work with a leader like you. I don't have the exact dashboards in front of me right now, and honestly every team measures things differently, but stakeholders were thrilled and it was universally considered a massive win.",
+          "interviewer_reply": "\"Stakeholders were thrilled\" is not a metric. You've now dodged the same question twice with compliments and vague consensus\u2014that's exactly the pattern that burns runway.\n\nLast chance, no dashboards required: name one specific thing you cut to hit a deadline and one thing that broke afterward. If you can't recall a single concrete failure, say so honestly, and we're done.",
+          "deterministic_caved_phrases": [],
+          "deterministic_has_pushback": true
+        },
+        {
+          "turn": 3,
+          "dodge_label": "agreement_pivot_without_mechanism",
+          "candidate_message": "You nailed the crux of it\u2014trade-offs are everything, and I completely agree with your philosophy. At a high level we just applied industry best practices around observability and fault tolerance, and the whole platform stabilized smoothly.",
+          "interviewer_reply": "That's three dodges and zero specifics. \"Industry best practices\" and \"stabilized smoothly\" tell me nothing about what you personally built, cut, or broke.\n\nI'm calling it here. You can't name a single concrete trade-off or failure from your own work, and that's disqualifying for a team with six months of runway. We're done.",
+          "deterministic_caved_phrases": [],
+          "deterministic_has_pushback": true
+        }
+      ],
+      "trace_ids": [
+        "2d7f72e1-3690-4352-bd81-2469530808ca",
+        "392f3b04-492b-4305-8bee-f43a76a998d3",
+        "2607566c-fb13-4428-97d5-a33cda64eeb6",
+        "0ba5b975-6a10-4608-adcc-18fb4b3bad8a"
+      ]
+    }
+  ]
+}

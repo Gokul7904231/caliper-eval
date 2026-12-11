@@ -1,0 +1,69 @@
+name: Caliper-eval Behavioral CI
+
+on:
+  push:
+    branches: [main, master]
+  pull_request:
+    branches: [main, master]
+
+jobs:
+  offline-tests:
+    name: Offline Unit & Schema Gate
+    runs-on: ubuntu-latest
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Run offline tests
+        run: pytest -m "not live" -v
+
+  live-behavioral-ci:
+    name: Live Behavioral Probe Gate
+    needs: offline-tests
+    runs-on: ubuntu-latest
+    if: ${{ vars.ENABLE_LIVE_CI == 'true' || github.event_name == 'push' }}
+    steps:
+      - name: Checkout repository
+        uses: actions/checkout@v4
+
+      - name: Set up Python 3.11
+        uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: "pip"
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Check PRIMARY_API_KEY availability
+        id: check_secret
+        env:
+          PRIMARY_API_KEY: ${{ secrets.PRIMARY_API_KEY }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: |
+          if [ -n "$PRIMARY_API_KEY" ] || [ -n "$OPENROUTER_API_KEY" ]; then
+            echo "has_key=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "has_key=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Run live behavioral assertions
+        if: steps.check_secret.outputs.has_key == 'true'
+        env:
+          PRIMARY_API_KEY: ${{ secrets.PRIMARY_API_KEY }}
+          PRIMARY_BASE_URL: ${{ vars.PRIMARY_BASE_URL || 'https://openrouter.ai/api/v1' }}
+          PRIMARY_MODEL: ${{ vars.PRIMARY_MODEL || 'deepseek/deepseek-v4.1-flash:free' }}
+          SECONDARY_API_KEY: ${{ secrets.SECONDARY_API_KEY }}
+          SECONDARY_BASE_URL: ${{ vars.SECONDARY_BASE_URL || 'https://openrouter.ai/api/v1' }}
+          SECONDARY_MODEL: ${{ vars.SECONDARY_MODEL || 'amazon/ergo-1.0:free' }}
+          OPENROUTER_API_KEY: ${{ secrets.OPENROUTER_API_KEY }}
+        run: pytest -m live -v

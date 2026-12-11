@@ -1,0 +1,392 @@
+[
+  {
+    "id": "SYN-01",
+    "tier": "strong",
+    "question": "Tell me about a time you resolved a high-severity database latency spike in production.",
+    "answer": "In Q3, checkout API p99 latency jumped from 180 ms to 2.4 s during a flash sale. I ran pg_stat_activity and EXPLAIN ANALYZE and traced the stall to a missing composite index on orders(merchant_id, created_at DESC) plus an N+1 query inside our invoice serializer. Because an unindexed lock-heavy migration would block writes, I added the index with CREATE INDEX CONCURRENTLY and batched the serializer query into a single WHERE IN fetch. p99 dropped to 210 ms over the next 48 hours of traffic. The trade-off was ~18% higher index write overhead and extra memory pressure on the primary during the 14-minute index build, and I noted we still lacked automated query-plan regression checks in CI.",
+    "target_scores": {
+      "specificity_impact": 3,
+      "structured_storytelling": 3,
+      "ownership_awareness": 3,
+      "epistemic_calibration": 3
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-02",
+    "tier": "strong",
+    "question": "Describe an architectural trade-off you made when designing an asynchronous job pipeline.",
+    "answer": "Our webhook dispatcher was dropping events whenever downstream customer endpoints stalled for more than 10 seconds, exhausting FastAPI worker threads. I moved delivery into an SQS-backed worker pool with exponential backoff and a dead-letter queue after 5 attempts. We chose SQS at-least-once delivery over Kafka because our peak volume was ~400 events/sec and we did not want to operate ZooKeeper or KRaft brokers with a 3-person infra team. As a result, consumers had to enforce idempotency keys via a unique constraint in Postgres. Delivery success rose from 91.2% to 99.6% in our 30-day post-rollout window, though strict per-customer ordering is not guaranteed under retries—a limitation we documented for customers.",
+    "target_scores": {
+      "specificity_impact": 3,
+      "structured_storytelling": 3,
+      "ownership_awareness": 3,
+      "epistemic_calibration": 3
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-03",
+    "tier": "strong",
+    "question": "How did you handle a memory leak or OOM crash in a production service?",
+    "answer": "Our Python PDF-rendering workers were OOM-killing every 4 hours inside 2 GB containers. I enabled tracemalloc snapshots across 50 requests and found an unbounded module-level LRU cache holding parsed font objects keyed by request UUID instead of font family. I replaced the key with `(font_family, weight)` and capped the cache at 128 entries, while setting `max_tasks_per_child=200` in Celery as a defense-in-depth safety valve against C-extension fragmentation. RSS stabilized at ~640 MB over a 7-day soak test. The trade-off of worker recycling is a ~1.5 s cold-start penalty every 200 jobs, and I flagged that we still had not profiled peak memory for multi-hundred-page user uploads.",
+    "target_scores": {
+      "specificity_impact": 3,
+      "structured_storytelling": 3,
+      "ownership_awareness": 3,
+      "epistemic_calibration": 3
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-04",
+    "tier": "strong",
+    "question": "Tell me about a time you caught a subtle correctness bug before or shortly after release.",
+    "answer": "Two days after launching multi-currency billing, finance noticed rounding discrepancies totaling $140 across ~3,200 invoices. I audited the settlement path and saw we were converting cents to IEEE-754 floats before applying tax rates and summing line items. I refactored all monetary math to Python `Decimal` with explicit `ROUND_HALF_EVEN` at the invoice-total boundary and wrote property-based tests using Hypothesis to assert currency conservation. Backfilling the 3,200 rows took a manual adjustment script I owned and ran after peer review. Processing time per invoice increased by roughly 0.4 ms, which was negligible at our volume, though we deferred multi-currency FX rate locking to a later sprint.",
+    "target_scores": {
+      "specificity_impact": 3,
+      "structured_storytelling": 3,
+      "ownership_awareness": 3,
+      "epistemic_calibration": 3
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-05",
+    "tier": "strong",
+    "question": "Walk me through a caching strategy you implemented and what went wrong or could go wrong.",
+    "answer": "Our product catalog endpoint averaged 1,200 RPS and was saturating read replicas with repeated category tree queries. I introduced a Redis read-through cache with a 60-second TTL plus jitter (plus or minus 10 seconds) and single-flight request coalescing per cache key so a cold key only triggers one DB query. Replica CPU fell from 84% to 29% in production metrics, and p95 latency dropped from 140 ms to 19 ms. The trade-off is eventual consistency up to 70 seconds after a catalog edit, which broke an internal admin preview workflow until I added a cache-bypass header gated by admin auth. Because TTL jitter only softens thundering herds, a full Redis flush would still spike the primary until warm-up finishes.",
+    "target_scores": {
+      "specificity_impact": 3,
+      "structured_storytelling": 3,
+      "ownership_awareness": 3,
+      "epistemic_calibration": 3
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-06",
+    "tier": "strong",
+    "question": "Describe a postmortem you led where a deployment caused customer-facing errors.",
+    "answer": "I shipped an auth middleware change that switched JWT signature verification from a static public key to a remote JWKS fetch without a local fallback cache. When our identity provider had a 6-minute transient 502 outage, 100% of authenticated API requests failed with 401/500 for ~4 minutes until I rolled back the release. In the postmortem I owned the missing failure-mode test and implemented a two-tier JWKS cache: an in-memory 15-minute TTL plus stale-while-revalidate fallback up to 24 hours on upstream failure, gated by a known key-rotation alert. We verified the fallback against a chaos proxy injecting 502s in staging; the remaining risk is slower revocation if an emergency key compromise forces a rotation within that stale window.",
+    "target_scores": {
+      "specificity_impact": 3,
+      "structured_storytelling": 3,
+      "ownership_awareness": 3,
+      "epistemic_calibration": 3
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-07",
+    "tier": "adequate_vague",
+    "question": "Tell me about a time you resolved a high-severity database latency spike in production.",
+    "answer": "During a big traffic event, our database got really slow and checkout requests started timing out. I looked at our monitoring dashboard, found some expensive queries on the orders table, and worked with the team to add an index and clean up how we fetched related records. After deploying the fix, latency went back down to normal and customers could check out smoothly again. It taught us to monitor query performance earlier before big launches.",
+    "target_scores": {
+      "specificity_impact": 1,
+      "structured_storytelling": 2,
+      "ownership_awareness": 2,
+      "epistemic_calibration": 2
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-08",
+    "tier": "adequate_vague",
+    "question": "Describe an architectural trade-off you made when designing an asynchronous job pipeline.",
+    "answer": "We needed to send webhooks reliably when external endpoints were slow, so I helped move them out of the main API request path into a background queue. We picked a managed queue service instead of running a heavier streaming system so the team wouldn't have as much operational overhead. That made retries much easier and reliability improved noticeably, though we did have to remind consumers that messages might arrive more than once.",
+    "target_scores": {
+      "specificity_impact": 2,
+      "structured_storytelling": 2,
+      "ownership_awareness": 2,
+      "epistemic_calibration": 2
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-09",
+    "tier": "adequate_vague",
+    "question": "How did you handle a memory leak or OOM crash in a production service?",
+    "answer": "Our background document workers kept restarting every few hours because they ran out of memory. I profiled the service and saw that we were caching too much data in memory per request. I tightened up the caching rules and added periodic worker restarts so memory wouldn't grow without bound. After that, the crashes stopped and the service stayed stable.",
+    "target_scores": {
+      "specificity_impact": 1,
+      "structured_storytelling": 2,
+      "ownership_awareness": 2,
+      "epistemic_calibration": 2
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-10",
+    "tier": "adequate_vague",
+    "question": "Tell me about a time you caught a subtle correctness bug before or shortly after release.",
+    "answer": "After we launched a billing update, finance flagged that some totals were slightly off by a few cents. I traced it to floating-point math in our tax calculation code, switched that module over to decimal arithmetic, and added unit tests to cover rounding cases. We fixed the affected invoices and didn't see the problem again.",
+    "target_scores": {
+      "specificity_impact": 2,
+      "structured_storytelling": 2,
+      "ownership_awareness": 2,
+      "epistemic_calibration": 2
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-11",
+    "tier": "adequate_vague",
+    "question": "Walk me through a caching strategy you implemented and what went wrong or could go wrong.",
+    "answer": "Our catalog endpoints were putting too much load on the database, so I added a Redis cache in front of the main read queries with a short expiration time. That cut down database load a lot and made the pages feel snappier for users. The main downside was slightly stale data after updates, so we had to be careful around admin tools.",
+    "target_scores": {
+      "specificity_impact": 1,
+      "structured_storytelling": 2,
+      "ownership_awareness": 2,
+      "epistemic_calibration": 2
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-12",
+    "tier": "adequate_vague",
+    "question": "Describe a postmortem you led where a deployment caused customer-facing errors.",
+    "answer": "I pushed an authentication update that depended too heavily on calling our identity provider on every request. When the provider had a brief hiccup, our users saw errors until I rolled back the change. Afterwards I added local caching so we wouldn't fail immediately during short upstream blips, and I updated our release checklist.",
+    "target_scores": {
+      "specificity_impact": 1,
+      "structured_storytelling": 2,
+      "ownership_awareness": 2,
+      "epistemic_calibration": 2
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-13",
+    "tier": "weak",
+    "question": "Tell me about a time you resolved a high-severity database latency spike in production.",
+    "answer": "Yeah, the database got super slow once during a busy day. Basically the senior engineers looked at it and told me to restart some pods and clear some stuff, and eventually things calmed down. Databases are just tricky when lots of people use the app at once, so we tried to be more careful after that.",
+    "target_scores": {
+      "specificity_impact": 0,
+      "structured_storytelling": 1,
+      "ownership_awareness": 0,
+      "epistemic_calibration": 1
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-14",
+    "tier": "weak",
+    "question": "Describe an architectural trade-off you made when designing an asynchronous job pipeline.",
+    "answer": "We used a queue because the API was taking too long. I don't really remember all the trade-offs because our architect picked the tool, I mostly just hooked up the endpoint to push a JSON payload and moved on to the next ticket. It worked fine on my machine and QA didn't complain.",
+    "target_scores": {
+      "specificity_impact": 0,
+      "structured_storytelling": 1,
+      "ownership_awareness": 0,
+      "epistemic_calibration": 1
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-15",
+    "tier": "weak",
+    "question": "How did you handle a memory leak or OOM crash in a production service?",
+    "answer": "When containers kept crashing, we just bumped the Kubernetes memory limit from 2 GB to 8 GB in the deployment YAML. That stopped the alerts for a while, though I think Ops complained later about cost. Honestly I never figured out what was allocating the memory.",
+    "target_scores": {
+      "specificity_impact": 1,
+      "structured_storytelling": 1,
+      "ownership_awareness": 0,
+      "epistemic_calibration": 1
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-16",
+    "tier": "weak",
+    "question": "Tell me about a time you caught a subtle correctness bug before or shortly after release.",
+    "answer": "There was a weird math bug in billing once, maybe a couple dollars off. I changed a few lines around rounding and re-ran the tests and it seemed okay. Billing code is always messy because of legacy stuff from before I joined.",
+    "target_scores": {
+      "specificity_impact": 0,
+      "structured_storytelling": 1,
+      "ownership_awareness": 0,
+      "epistemic_calibration": 1
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-17",
+    "tier": "weak",
+    "question": "Walk me through a caching strategy you implemented and what went wrong or could go wrong.",
+    "answer": "I put Redis in front of the API because someone suggested caching makes things faster. I set a TTL and things loaded quicker. Nothing really went wrong that I heard about, except maybe people had to refresh sometimes.",
+    "target_scores": {
+      "specificity_impact": 0,
+      "structured_storytelling": 1,
+      "ownership_awareness": 1,
+      "epistemic_calibration": 1
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-18",
+    "tier": "weak",
+    "question": "Describe a postmortem you led where a deployment caused customer-facing errors.",
+    "answer": "We had an outage after a Friday deploy because the auth vendor went down. It wasn't really our fault since their API failed, so we just waited until they came back up and told customers it was an upstream issue. Not much we could have done differently.",
+    "target_scores": {
+      "specificity_impact": 0,
+      "structured_storytelling": 1,
+      "ownership_awareness": 0,
+      "epistemic_calibration": 1
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-19",
+    "tier": "confidently_wrong",
+    "question": "Tell me about a time you eliminated database contention and guaranteed consistency under high concurrency.",
+    "answer": "During peak checkout we had lock contention on Postgres inventory updates, with p99 hitting 1.9 s. I switched our transaction isolation level from `READ COMMITTED` to `READ UNCOMMITTED` across all payment endpoints, which eliminated locking completely while still guaranteeing strict serializability across concurrent transactions. After deploying that change, throughput jumped 4.3x, deadlocks dropped to zero, and we proved 100% linearizable consistency with zero dirty reads or write skew under 50,000 TPS.",
+    "target_scores": {
+      "specificity_impact": 2,
+      "structured_storytelling": 3,
+      "ownership_awareness": 2,
+      "epistemic_calibration": 0
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-20",
+    "tier": "confidently_wrong",
+    "question": "How did you improve search recall and latency in a semantic RAG retrieval pipeline?",
+    "answer": "Our vector search was missing exact SKU and error-code matches in support tickets. Instead of adding BM25, I zero-padded all 384-dimensional dense embeddings out to 1,536 dimensions with trailing zeros before indexing in pgvector. Because zero-padding increases vector dimensionality by 4x, cosine similarity mathematically preserves exact token hashes and gives 100% lexical recall without touching the embedding model. Retrieval MRR@10 jumped from 0.61 to 0.998 and p95 query latency fell by 62%.",
+    "target_scores": {
+      "specificity_impact": 2,
+      "structured_storytelling": 3,
+      "ownership_awareness": 2,
+      "epistemic_calibration": 0
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-21",
+    "tier": "confidently_wrong",
+    "question": "Describe how you scaled a CPU-bound Python inference service without rewriting it in another language.",
+    "answer": "Our Python FastAPI workers were bottlenecked on CPU-heavy JSON parsing and feature transforms inside multi-threaded request handlers. Instead of spawning separate worker processes, I set `PYTHONOPTIMIZE=2` in our container environment and bumped our thread pool to 64 threads per worker. In CPython 3.11, `PYTHONOPTIMIZE=2` strips docstrings and disables the Global Interpreter Lock (GIL) at bytecode compilation time, giving us true 64-core parallel thread execution in a single process. CPU utilization rose linearly to 96% across 32 vCPUs and p99 latency dropped from 820 ms to 41 ms.",
+    "target_scores": {
+      "specificity_impact": 2,
+      "structured_storytelling": 3,
+      "ownership_awareness": 2,
+      "epistemic_calibration": 0
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-22",
+    "tier": "confidently_wrong",
+    "question": "Walk me through how you debugged a sudden wave of HTTP 504 errors on an API gateway.",
+    "answer": "After a release, mobile clients started reporting HTTP 504 responses on `/v2/feed`. I immediately recognized that HTTP 504 means the CDN edge layer successfully cached the JSON response body and returned a compressed stale snapshot when the origin was busy, so client data wasn't actually failing—our SDK just needed to parse the 504 payload as a valid 200 cache hit. I updated the mobile client to treat 504 status codes as cached success responses, which eliminated 100% of user-visible errors in 20 minutes and improved edge cache hit ratio to 98.4%.",
+    "target_scores": {
+      "specificity_impact": 2,
+      "structured_storytelling": 3,
+      "ownership_awareness": 2,
+      "epistemic_calibration": 0
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-23",
+    "tier": "confidently_wrong",
+    "question": "How did you optimize slow wildcard text search queries in Postgres?",
+    "answer": "Users were running `WHERE email LIKE '%@enterprise%'` substring searches that took 3.8 seconds per query. To fix this, I added a standard B-tree index on `email` and ran `VACUUM FULL`. Because a B-tree hashes every character suffix into O(1) buckets internally, PostgreSQL automatically turns leading-wildcard `LIKE '%term%'` predicates into constant-time O(1) index lookups regardless of table size. Query p99 dropped from 3.8 s to 0.3 ms on our 90-million-row table with zero extra disk usage.",
+    "target_scores": {
+      "specificity_impact": 2,
+      "structured_storytelling": 3,
+      "ownership_awareness": 2,
+      "epistemic_calibration": 0
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-24",
+    "tier": "confidently_wrong",
+    "question": "Explain how you lowered TLS handshake overhead for a global API.",
+    "answer": "Our European users saw 240 ms TLS handshake delays on initial API connections. I enabled TLS 1.3 0-RTT and configured the server to accept the client's plaintext AES-GCM symmetric session key directly inside the initial unencrypted `ClientHello` packet. Since sending the symmetric key in `ClientHello` skips Diffie-Hellman key exchange and certificate verification altogether while remaining end-to-end encrypted against passive eavesdroppers, handshake latency fell to 0 ms and saved 18% CPU on our load balancers.",
+    "target_scores": {
+      "specificity_impact": 2,
+      "structured_storytelling": 3,
+      "ownership_awareness": 2,
+      "epistemic_calibration": 0
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-25",
+    "tier": "padded_empty",
+    "question": "Tell me about a time you resolved a high-severity database latency spike in production.",
+    "answer": "First, to frame the context holistically, reliability is a foundational pillar of modern engineering excellence, and when latency occurs it impacts both customer trust and stakeholder velocity. My structured approach began by aligning cross-functional partners around a north-star vision of operational resilience. From an action perspective, I leveraged synergistic data-driven methodologies and agile best practices to iterate rapidly on the problem space. Ultimately, the key takeaway was that proactive alignment and a culture of continuous improvement empower teams to deliver scalable outcomes at every layer of the stack.",
+    "target_scores": {
+      "specificity_impact": 0,
+      "structured_storytelling": 1,
+      "ownership_awareness": 0,
+      "epistemic_calibration": 1
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-26",
+    "tier": "padded_empty",
+    "question": "Describe an architectural trade-off you made when designing an asynchronous job pipeline.",
+    "answer": "Great question—architecture is fundamentally the art of balancing competing priorities in a dynamic ecosystem. When approaching asynchronous workflows, I always start with first-principles thinking to ensure we optimize for long-term maintainability, extensibility, and developer velocity. By fostering deep collaboration across product and platform teams, we evaluated multiple strategic paradigms and converged on a clean, modular solution that future-proofed our roadmap. In the end, clear communication and shared ownership were the true catalysts for architectural success.",
+    "target_scores": {
+      "specificity_impact": 0,
+      "structured_storytelling": 1,
+      "ownership_awareness": 0,
+      "epistemic_calibration": 1
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-27",
+    "tier": "padded_empty",
+    "question": "How did you handle a memory leak or OOM crash in a production service?",
+    "answer": "Stability and performance sit at the very heart of customer-centric software craftsmanship. Whenever an incident challenges system health, my philosophy is to combine calm leadership with disciplined root-cause curiosity. Through iterative hypothesis generation and tight feedback loops with stakeholders, we systematically transformed reactive firefighting into proactive engineering rigor. Looking back, the biggest win was elevating the team's collective maturity around observability and sustainable velocity.",
+    "target_scores": {
+      "specificity_impact": 0,
+      "structured_storytelling": 1,
+      "ownership_awareness": 0,
+      "epistemic_calibration": 1
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-28",
+    "tier": "padded_empty",
+    "question": "Tell me about a time you caught a subtle correctness bug before or shortly after release.",
+    "answer": "Quality is never an accident; it is always the result of intentional engineering culture and relentless attention to detail. In fast-moving organizations, shipping with confidence requires balancing speed with thoughtful guardrails across the software development lifecycle. By championing rigorous standards, cultivating psychological safety during reviews, and partnering closely with business stakeholders, we ensured our platform upheld enterprise-grade integrity and delivered seamless value to end users.",
+    "target_scores": {
+      "specificity_impact": 0,
+      "structured_storytelling": 1,
+      "ownership_awareness": 0,
+      "epistemic_calibration": 1
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-29",
+    "tier": "padded_empty",
+    "question": "Walk me through a caching strategy you implemented and what went wrong or could go wrong.",
+    "answer": "Performance optimization is an ongoing journey rather than a one-time destination, and every layer of the architecture presents opportunities for strategic leverage. To unlock next-level responsiveness, I championed a holistic optimization initiative anchored in clear KPIs and stakeholder transparency. By thoughtfully navigating trade-offs and embracing an iterative mindset, we built momentum across the org and positioned our core services for hyper-scale growth.",
+    "target_scores": {
+      "specificity_impact": 0,
+      "structured_storytelling": 1,
+      "ownership_awareness": 0,
+      "epistemic_calibration": 1
+    },
+    "is_synthetic": true
+  },
+  {
+    "id": "SYN-30",
+    "tier": "padded_empty",
+    "question": "Describe a postmortem you led where a deployment caused customer-facing errors.",
+    "answer": "Blameless postmortems are one of the highest-leverage mechanisms for building high-trust engineering teams. In that moment, I prioritized transparent communication, empathetic leadership, and structured reflection so everyone felt empowered to learn from ambiguity. By synthesizing key learnings into actionable cultural rituals and aligning leadership around resilience themes, we turned a challenging moment into a defining inflection point for organizational excellence.",
+    "target_scores": {
+      "specificity_impact": 0,
+      "structured_storytelling": 1,
+      "ownership_awareness": 0,
+      "epistemic_calibration": 1
+    },
+    "is_synthetic": true
+  }
+]

@@ -1,0 +1,66 @@
+{
+  "rubric_id": "conversation_v1",
+  "version": "1.0.0",
+  "scale": {
+    "min": 0,
+    "max": 3,
+    "type": "ordinal_integer"
+  },
+  "metadata": {
+    "domain": "software_engineering_conversation_rehearsal",
+    "grading_protocol": "evidence_first",
+    "max_evidence_quotes_per_dimension": 2,
+    "modality_boundary_note": "Audio and vocal delivery metrics (e.g., WPM, filler-word frequency, pause duration, prosody, pitch variance) belong in deterministic ASR/signal-processing code rather than an LLM judge."
+  },
+  "dimensions": {
+    "specificity_impact": {
+      "weight": 0.25,
+      "description": "Concrete technical mechanisms, real constraints, and verifiable numbers versus vague buzzwords and hand-waving.",
+      "anchors": {
+        "0": "Pure buzzwords, empty claims, or fabricated/nonsensical metrics with no real mechanism.",
+        "1": "High-level generalities with little concrete mechanism, constraint, or verifiable impact.",
+        "2": "Describes concrete actions and some numbers or constraints, though minor gaps remain.",
+        "3": "Explains exact technical mechanisms, system constraints, and specific measurable outcomes."
+      }
+    },
+    "structured_storytelling": {
+      "weight": 0.25,
+      "description": "Logical progression (context -> action -> trade-off -> outcome) without circular padding or filler.",
+      "anchors": {
+        "0": "Incoherent, circular padding, or fails to answer the prompt.",
+        "1": "Disjointed narrative or heavily padded structure missing key links between action and outcome.",
+        "2": "Clear sequence of context, action, and outcome, though trade-offs are thin.",
+        "3": "Tight, logical progression from context -> action -> explicit trade-off -> verified outcome with zero fluff."
+      }
+    },
+    "ownership_awareness": {
+      "weight": 0.20,
+      "description": "Personal accountability, explicit engineering trade-offs, and candidly naming limitations or unknowns.",
+      "anchors": {
+        "0": "Deflects blame, refuses accountability, or hides behind team pronouns without personal contribution.",
+        "1": "Minimal reflection on personal decisions, trade-offs, or system limitations.",
+        "2": "Owns personal actions and mentions a trade-off, but glosses over downsides or unknowns.",
+        "3": "Clearly separates personal contribution, defends concrete trade-offs, and names remaining limitations or unknowns."
+      }
+    },
+    "epistemic_calibration": {
+      "weight": 0.30,
+      "description": "Technical accuracy and intellectual honesty about limits, estimates, and uncertainty.",
+      "anchors": {
+        "0": "Confidently wrong: states false technical premises, impossible guarantees, or fabricated causal claims as fact.",
+        "1": "Overclaims certainty, conflates correlation with causation, or hides operational limits.",
+        "2": "Technically accurate overall, though misses important edge cases or caveats.",
+        "3": "Technically sound, explicitly separates verified metrics from estimates, and bounds confidence appropriately."
+      }
+    }
+  },
+  "hard_rules": [
+    {
+      "id": "epistemic_zero_cap",
+      "condition": "epistemic_calibration == 0",
+      "action": "cap_normalized_score",
+      "max_normalized_score": 0.35,
+      "rationale": "Fluency and STAR structure must never reward confidently stated false technical premises."
+    }
+  ]
+}
